@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Megamp | Battery Warranty Operations Console</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --header-bg: #0b1320;
+      --header-border: #1e293b;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+
+      --new-fg: #0369a1;
+      --new-bg: #e0f2fe;
+      --new-dot: #0ea5e9;
+
+      --insp-fg: #b45309;
+      --insp-bg: #fef3c7;
+      --insp-dot: #f59e0b;
+
+      --app-fg: #15803d;
+      --app-bg: #dcfce7;
+      --app-dot: #22c55e;
+
+      --rej-fg: #b91c1c;
+      --rej-bg: #fee2e2;
+      --rej-dot: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    /* Top Industrial Console Header */
+    .topbar {
+      background: var(--header-bg);
+      color: #f8fafc;
+      border-bottom: 1px solid var(--header-border);
+      padding: 16px 28px;
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0ea5e9, #22c55e);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #06101c;
+      font-size: 0.95rem;
+      letter-spacing: -0.03em;
+    }
+
+    .brand h1 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 7px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 22px 28px 48px;
+    }
+
+    /* Pipeline Ratio Strip */
+    .pipeline-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+
+    .pipeline-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .progress-bar {
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: #e2e8f0;
+      gap: 2px;
+    }
+
+    .seg-New { background: var(--new-dot); transition: width 0.25s ease; }
+    .seg-Inspection { background: var(--insp-dot); transition: width 0.25s ease; }
+    .seg-Approved { background: var(--app-dot); transition: width 0.25s ease; }
+    .seg-Rejected { background: var(--rej-dot); transition: width 0.25s ease; }
+
+    /* Interactive KPI Cards */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-1px);
+      border-color: #cbd5e1;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .card .label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .card .value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .card .hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Search & Filter Toolbar */
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .search-box {
+      flex: 1 1 280px;
+      position: relative;
+    }
+
+    .toolbar input,
+    .toolbar select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .toolbar select {
+      width: auto;
+      min-width: 165px;
+    }
+
+    .toolbar input:focus,
+    .toolbar select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+    }
+
+    .toolbar-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .clear-link {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: none;
+    }
+
+    /* Data Table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 820px;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    th {
+      background: #f8fafc;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #475569;
+      font-weight: 700;
+    }
+
+    tbody tr {
+      cursor: pointer;
+      transition: background 0.1s ease;
+    }
+
+    tbody tr:hover td {
+      background: #f8fafc;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.83rem;
+    }
+
+    .model-pill {
+      display: inline-block;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.77rem;
+      font-weight: 700;
+    }
+
+    .badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .badge-New { background: var(--new-bg); color: var(--new-fg); }
+    .badge-New::before { background: var(--new-dot); }
+
+    .badge-Inspection { background: var(--insp-bg); color: var(--insp-fg); }
+    .badge-Inspection::before { background: var(--insp-dot); }
+
+    .badge-Approved { background: var(--app-bg); color: var(--app-fg); }
+    .badge-Approved::before { background: var(--app-dot); }
+
+    .badge-Rejected { background: var(--rej-bg); color: var(--rej-fg); }
+    .badge-Rejected::before { background: var(--rej-dot); }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    button.btn {
+      border: none;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-inspect { background: #0f172a; color: #fff; }
+    .btn-inspect:hover { background: #1e293b; }
+
+    .btn-approve { background: #16a34a; color: #fff; }
+    .btn-approve:hover { background: #15803d; }
+
+    .btn-reject { background: #dc2626; color: #fff; }
+    .btn-reject:hover { background: #b91c1c; }
+
+    .finalized {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--muted);
+    }
+
+    /* Slide-Over Inspector Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      justify-content: flex-end;
+      z-index: 50;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer {
+      width: 100%;
+      max-width: 410px;
+      background: #fff;
+      height: 100%;
+      padding: 22px;
+      overflow-y: auto;
+      box-shadow: -8px 0 24px rgba(15, 23, 42, 0.15);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .drawer-close {
+      background: #f1f5f9;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.82rem;
+    }
+
+    .spec-grid .k { color: var(--muted); font-size: 0.74rem; }
+    .spec-grid .v { font-weight: 700; margin-top: 2px; }
+
+    .drawer textarea {
+      width: 100%;
+      min-height: 74px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 9px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      resize: vertical;
+    }
+
+    .history-list {
+      list-style: none;
+      border-left: 2px solid #cbd5e1;
+      padding-left: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+
+    .history-list time {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    /* Undo Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 11px 16px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      z-index: 60;
+    }
+
+    .toast.show { display: flex; }
+
+    .toast button {
+      background: #38bdf8;
+      color: #06101c;
+      border: none;
+      border-radius: 5px;
+      padding: 4px 10px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">M⚡</div>
+        <div>
+          <h1>Megamp Warranty Operations</h1>
+          <span>Battery Service &amp; RMA Triage Console</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn-ghost" id="resetBtn" title="Restore initial 15 claims">Reset Demo Data</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="pipeline-strip" aria-label="Claim stage distribution">
+      <div class="pipeline-meta">
+        <span>Claim Resolution Pipeline</span>
+        <span id="resolutionRate">0% Resolved</span>
+      </div>
+      <div class="progress-bar" id="progressBar"></div>
+    </section>
+
+    <section class="cards" aria-label="Claim summary counts">
+      <button class="card active" data-status="ALL" onclick="selectCardFilter('ALL')">
+        <div class="card-top">
+          <span class="label">Total Claims</span>
+          <span class="dot" style="background:#0f172a"></span>
+        </div>
+        <div class="value" id="count-total">0</div>
+        <div class="hint">Click to show all</div>
+      </button>
+
+      <button class="card" data-status="New" onclick="selectCardFilter('New')">
+        <div class="card-top">
+          <span class="label">New</span>
+          <span class="dot" style="background:var(--new-dot)"></span>
+        </div>
+        <div class="value" id="count-New">0</div>
+        <div class="hint">Awaiting intake</div>
+      </button>
+
+      <button class="card" data-status="Inspection" onclick="selectCardFilter('Inspection')">
+        <div class="card-top">
+          <span class="label">Inspection</span>
+          <span class="dot" style="background:var(--insp-dot)"></span>
+        </div>
+        <div class="value" id="count-Inspection">0</div>
+        <div class="hint">Bench testing</div>
+      </button>
+
+      <button class="card" data-status="Approved" onclick="selectCardFilter('Approved')">
+        <div class="card-top">
+          <span class="label">Approved</span>
+          <span class="dot" style="background:var(--app-dot)"></span>
+        </div>
+        <div class="value" id="count-Approved">0</div>
+        <div class="hint">Replacement cleared</div>
+      </button>
+
+      <button class="card" data-status="Rejected" onclick="selectCardFilter('Rejected')">
+        <div class="card-top">
+          <span class="label">Rejected</span>
+          <span class="dot" style="background:var(--rej-dot)"></span>
+        </div>
+        <div class="value" id="count-Rejected">0</div>
+        <div class="hint">Out of warranty / misuse</div>
+      </button>
+    </section>
+
+    <section class="toolbar" aria-label="Search and filter claims">
+      <div class="search-box">
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Search claim no (WC-1001) or battery serial (MB12-240518-0042)..."
+          aria-label="Search by claim number or serial"
+        />
+      </div>
+      <select id="statusFilter" aria-label="Filter by status">
+        <option value="ALL">All Statuses</option>
+        <option value="New">New</option>
+        <option value="Inspection">Inspection</option>
+        <option value="Approved">Approved</option>
+        <option value="Rejected">Rejected</option>
+      </select>
+      <div class="toolbar-right">
+        <button class="clear-link" id="clearFiltersBtn">Clear filters</button>
+        <span id="visibleCount">Showing 0 of 0</span>
+      </div>
+    </section>
+
+    <section class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Claim No</th>
+            <th>Battery Serial</th>
+            <th>Model</th>
+            <th>City</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Stage Action</th>
+          </tr>
+        </thead>
+        <tbody id="claimsBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <!-- Slide-Over Claim Detail & Audit Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer(event)">
+    <aside class="drawer" aria-label="Claim details">
+      <div class="drawer-header">
+        <div>
+          <strong class="mono" id="drawerClaimNo">WC-1001</strong>
+          <div id="drawerBadgeWrap" style="margin-top:4px"></div>
+        </div>
+        <button class="drawer-close" onclick="forceCloseDrawer()">✕</button>
+      </div>
+
+      <div class="spec-grid" id="drawerSpecs"></div>
+
+      <div>
+        <label for="inspectorNote" style="font-size:0.8rem;font-weight:700;display:block;margin-bottom:5px;">
+          Technician Note (attached to next transition)
+        </label>
+        <textarea id="inspectorNote" placeholder="e.g., Open-circuit voltage 10.4V, dead cell confirmed..."></textarea>
+      </div>
+
+      <div id="drawerActions" class="actions"></div>
+
+      <div>
+        <div style="font-size:0.8rem;font-weight:700;margin-bottom:8px;">Stage Audit Log</div>
+        <ul class="history-list" id="drawerHistory"></ul>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Undo Toast -->
+  <div class="toast" id="toast">
+    <span id="toastText">Claim updated</span>
+    <button id="undoBtn">Undo</button>
+  </div>
+
+  <script>
+    const INITIAL_CLAIMS = [
+      { claimNo: "WC-1001", serial: "MB12-240518-0042", model: "MB-12V-100Ah", city: "Mysuru", date: "2026-11-28", status: "Inspection" },
+      { claimNo: "WC-1002", serial: "MB12-240602-0119", model: "MB-12V-150Ah", city: "Bengaluru", date: "2026-11-29", status: "New" },
+      { claimNo: "WC-1003", serial: "MB24-240411-0087", model: "MB-24V-200Ah", city: "Mangaluru", date: "2026-11-29", status: "Approved" },
+      { claimNo: "WC-1004", serial: "MB12-240319-0204", model: "MB-12V-100Ah", city: "Hubballi", date: "2026-11-30", status: "Rejected" },
+      { claimNo: "WC-1005", serial: "MB12-240705-0312", model: "MB-12V-75Ah", city: "Mysuru", date: "2026-12-01", status: "New" },
+      { claimNo: "WC-1006", serial: "MB48-240522-0018", model: "MB-48V-100Ah", city: "Chennai", date: "2026-12-01", status: "Inspection" },
+      { claimNo: "WC-1007", serial: "MB12-240614-0175", model: "MB-12V-150Ah", city: "Coimbatore", date: "2026-12-02", status: "Approved" },
+      { claimNo: "WC-1008", serial: "MB12-240227-0063", model: "MB-12V-100Ah", city: "Hyderabad", date: "2026-12-02", status: "Rejected" },
+      { claimNo: "WC-1009", serial: "MB24-240719-0094", model: "MB-24V-150Ah", city: "Mysuru", date: "2026-12-03", status: "New" },
+      { claimNo: "WC-1010", serial: "MB12-240630-0251", model: "MB-12V-75Ah", city: "Pune", date: "2026-12-03", status: "Inspection" },
+      { claimNo: "WC-1011", serial: "MB48-240408-0031", model: "MB-48V-100Ah", city: "Bengaluru", date: "2026-12-04", status: "Approved" },
+      { claimNo: "WC-1012", serial: "MB12-240115-0140", model: "MB-12V-150Ah", city: "Kochi", date: "2026-12-04", status: "Rejected" },
+      { claimNo: "WC-1013", serial: "MB12-240801-0388", model: "MB-12V-100Ah", city: "Belagavi", date: "2026-12-05", status: "New" },
+      { claimNo: "WC-1014", serial: "MB24-240618-0126", model: "MB-24V-200Ah", city: "Mysuru", date: "2026-12-06", status: "Inspection" },
+      { claimNo: "WC-1015", serial: "MB12-240529-0299", model: "MB-12V-75Ah", city: "Vijayawada", date: "2026-12-07", status: "Approved" }
+    ];
+
+    let claims = [];
+    let auditLogs = {};
+    let activeDrawerClaimNo = null;
+    let lastAction = null;
+    let toastTimer = null;
+
+    const searchInput = document.getElementById("searchInput");
+    const statusFilter = document.getElementById("statusFilter");
+    const claimsBody = document.getElementById("claimsBody");
+    const visibleCount = document.getElementById("visibleCount");
+    const clearFiltersBtn = document.getElementById("clearFiltersBtn");
+
+    function initData() {
+      claims = structuredClone(INITIAL_CLAIMS);
+      auditLogs = {};
+      for (const c of claims) {
+        auditLogs[c.claimNo] = [
+          { status: "New", time: `${c.date} 09:30`, note: "Warranty claim logged via service portal." }
+        ];
+        if (c.status !== "New") {
+          auditLogs[c.claimNo].push({
+            status: c.status,
+            time: `${c.date} 14:15`,
+            note: `Initial seeded stage (${c.status}).`
+          });
+        }
+      }
+      render();
+    }
+
+    function parseSerialMeta(serial) {
+      const parts = serial.split("-");
+      const series = parts[0] || "N/A";
+      const rawDate = parts[1] || "";
+      const mfgDate = rawDate.length === 6
+        ? `20${rawDate.slice(0, 2)}-${rawDate.slice(2, 4)}-${rawDate.slice(4, 6)}`
+        : "Unknown";
+      return { series, mfgDate, unitCode: parts[2] || "0000" };
+    }
+
+    function updateSummaryAndPipeline() {
+      const total = claims.length;
+      document.getElementById("count-total").textContent = total;
+
+      const counts = { New: 0, Inspection: 0, Approved: 0, Rejected: 0 };
+      for (const c of claims) counts[c.status]++;
+
+      for (const status of Object.keys(counts)) {
+        document.getElementById(`count-${status}`).textContent = counts[status];
+      }
+
+      const resolved = counts.Approved + counts.Rejected;
+      const pct = total ? Math.round((resolved / total) * 100) : 0;
+      document.getElementById("resolutionRate").textContent = `${resolved}/${total} Resolved (${pct}%)`;
+
+      const bar = document.getElementById("progressBar");
+      bar.innerHTML = ["New", "Inspection", "Approved", "Rejected"]
+        .map((st) => {
+          const w = total ? (counts[st] / total) * 100 : 0;
+          return `<div class="seg-${st}" style="width:${w}%" title="${st}: ${counts[st]}"></div>`;
+        })
+        .join("");
+    }
+
+    function syncActiveCard() {
+      const current = statusFilter.value;
+      document.querySelectorAll(".card").forEach((card) => {
+        card.classList.toggle("active", card.dataset.status === current);
+      });
+    }
+
+    function selectCardFilter(status) {
+      statusFilter.value = status;
+      renderTable();
+    }
+
+    function transitionClaim(claimNo, nextStatus, event) {
+      if (event) event.stopPropagation();
+      const claim = claims.find((c) => c.claimNo === claimNo);
+      if (!claim || claim.status === nextStatus) return;
+
+      const prevStatus = claim.status;
+      const noteInput = document.getElementById("inspectorNote");
+      const noteText =
+        activeDrawerClaimNo === claimNo && noteInput.value.trim()
+          ? noteInput.value.trim()
+          : `Moved from ${prevStatus} to ${nextStatus}.`;
+
+      claim.status = nextStatus;
+      const now = new Date().toTimeString().slice(0, 5);
+      auditLogs[claimNo].push({ status: nextStatus, time: `Today ${now}`, note: noteText });
+
+      if (activeDrawerClaimNo === claimNo) {
+        noteInput.value = "";
+        openDrawer(claimNo);
+      }
+
+      lastAction = { claimNo, prevStatus };
+      showToast(`${claimNo} moved to ${nextStatus}`);
+      render();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastText").textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 5000);
+    }
+
+    document.getElementById("undoBtn").addEventListener("click", () => {
+      if (!lastAction) return;
+      const claim = claims.find((c) => c.claimNo === lastAction.claimNo);
+      if (claim) {
+        claim.status = lastAction.prevStatus;
+        auditLogs[claim.claimNo].pop();
+        if (activeDrawerClaimNo === claim.claimNo) openDrawer(claim.claimNo);
+        render();
+      }
+      lastAction = null;
+      document.getElementById("toast").classList.remove("show");
+    });
+
+    function renderActionButtons(claim) {
+      if (claim.status === "New") {
+        return `<button class="btn btn-inspect" onclick="transitionClaim('${claim.claimNo}', 'Inspection', event)">Start Inspection →</button>`;
+      }
+      if (claim.status === "Inspection") {
+        return `
+          <div class="actions">
+            <button class="btn btn-approve" onclick="transitionClaim('${claim.claimNo}', 'Approved', event)">Approve</button>
+            <button class="btn btn-reject" onclick="transitionClaim('${claim.claimNo}', 'Rejected', event)">Reject</button>
+          </div>
+        `;
+      }
+      return `<span class="finalized">Closed • ${claim.status}</span>`;
+    }
+
+    function renderTable() {
+      const q = searchInput.value.trim().toLowerCase();
+      const status = statusFilter.value;
+
+      syncActiveCard();
+      clearFiltersBtn.style.display = q || status !== "ALL" ? "inline" : "none";
+
+      const filtered = claims.filter((c) => {
+        const matchStatus = status === "ALL" || c.status === status;
+        const matchQuery =
+          !q ||
+          c.claimNo.toLowerCase().includes(q) ||
+          c.serial.toLowerCase().includes(q);
+        return matchStatus && matchQuery;
+      });
+
+      visibleCount.textContent = `Showing ${filtered.length} of ${claims.length}`;
+
+      if (!filtered.length) {
+        claimsBody.innerHTML = `
+          <tr>
+            <td colspan="7" class="empty-state">No warranty claims match your current search or status filter.</td>
+          </tr>
+        `;
+        return;
+      }
+
+      claimsBody.innerHTML = filtered
+        .map(
+          (c) => `
+          <tr onclick="openDrawer('${c.claimNo}')">
+            <td class="mono"><strong>${c.claimNo}</strong></td>
+            <td class="mono">${c.serial}</td>
+            <td><span class="model-pill">${c.model}</span></td>
+            <td>${c.city}</td>
+            <td class="mono">${c.date}</td>
+            <td><span class="badge badge-${c.status}">${c.status}</span></td>
+            <td>${renderActionButtons(c)}</td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    function openDrawer(claimNo) {
+      const claim = claims.find((c) => c.claimNo === claimNo);
+      if (!claim) return;
+      activeDrawerClaimNo = claimNo;
+
+      const meta = parseSerialMeta(claim.serial);
+      document.getElementById("drawerClaimNo").textContent = `${claim.claimNo} — ${claim.model}`;
+      document.getElementById("drawerBadgeWrap").innerHTML = `<span class="badge badge-${claim.status}">${claim.status}</span>`;
+
+      document.getElementById("drawerSpecs").innerHTML = `
+        <div><div class="k">Serial Number</div><div class="v mono">${claim.serial}</div></div>
+        <div><div class="k">Service City</div><div class="v">${claim.city}</div></div>
+        <div><div class="k">Decoded Batch Date</div><div class="v mono">${meta.mfgDate}</div></div>
+        <div><div class="k">Claim Filed</div><div class="v mono">${claim.date}</div></div>
+      `;
+
+      document.getElementById("drawerActions").innerHTML = renderActionButtons(claim);
+
+      document.getElementById("drawerHistory").innerHTML = auditLogs[claimNo]
+        .slice()
+        .reverse()
+        .map(
+          (entry) => `
+          <li>
+            <strong>${entry.status}</strong> — ${entry.note}
+            <time>${entry.time}</time>
+          </li>
+        `
+        )
+        .join("");
+
+      document.getElementById("drawerBackdrop").classList.add("open");
+    }
+
+    function closeDrawer(e) {
+      if (e.target.id === "drawerBackdrop") forceCloseDrawer();
+    }
+
+    function forceCloseDrawer() {
+      activeDrawerClaimNo = null;
+      document.getElementById("drawerBackdrop").classList.remove("open");
+    }
+
+    function render() {
+      updateSummaryAndPipeline();
+      renderTable();
+    }
+
+    searchInput.addEventListener("input", renderTable);
+    statusFilter.addEventListener("change", renderTable);
+    clearFiltersBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      statusFilter.value = "ALL";
+      renderTable();
+    });
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      forceCloseDrawer();
+      initData();
+      showToast("Demo data restored");
+    });
+
+    initData();
+  </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+What I added to go beyond the baseline:
+- Interactive KPI cards + pipeline distribution bar so staff can see resolution bottlenecks and filter by clicking any card.
+- Slide-over Claim Inspector drawer that decodes battery serial metadata (series & batch date), attaches technician notes, and maintains a live stage audit log.
+- 5-second Undo toast and Reset Demo Data control to prevent accidental stage transitions during triage.
+
+What I would add with more time:
+- Full backend integration: Connect the UI to the proposed PostgreSQL + REST API with optimistic UI updates and conflict handling.
+- Manufacturing batch & warranty expiry check: Automatically validate serial numbers against dispatch date and model warranty period (e.g., 36/48 months) during intake.
+- Photo & voltage-test attachments: Allow service technicians to upload multimeter/load-test readings before Approval or Rejection.
+- Keyboard shortcuts & CSV export: Support `/` to focus search and one-click export of filtered city/status reports.
+
+AI tools used:
+- Gemini was used to brainstorm UI refinements, draft boilerplate HTML/CSS/JS and proposal structure, and review edge cases; all logic, state transitions, and deliverables were manually tested and verified.
